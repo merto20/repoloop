@@ -6,7 +6,17 @@ Use this runbook when enabling `repoloop` for a new Git repository. The default 
 
 ## Prerequisites
 
-- `repoloop` installed (`uv tool install "repoloop[all]"`), or this monorepo checked out with `uv sync --all-packages --all-extras`.
+- This monorepo checked out, with the CLIs installed as user tools so they are on PATH for the shell and the editor:
+
+  ```bash
+  uv tool install --editable "./packages/repoloop[all]"
+  uv tool install --editable ./packages/docindex
+  uv tool install --editable ./packages/repomem
+  uv tool install --editable ./packages/shellslim
+  uv tool update-shell
+  ```
+
+  Open a new terminal and confirm `command -v repoloop` prints a path under `~/.local/bin`. Restart the editor after updating PATH.
 - Git repository with at least one commit.
 
 ## Default path: local agent setup

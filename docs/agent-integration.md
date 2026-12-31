@@ -1,6 +1,6 @@
 # Agent Integration
 
-Start a local agent session with `repoloop init`, then enable the MCP servers it writes. The default servers are `repoloop`, `docindex`, and `repomem`. Run tests, linters, and builds through `shellslim`. Shared rules live in `AGENTS.md`.
+Start a local agent session with `repoloop init`, then enable the MCP servers it writes. Install the CLIs as user tools first so `repoloop`, `docindex`, and `repomem` are on PATH for the editor; see the README install steps. The default servers are `repoloop`, `docindex`, and `repomem`. Run tests, linters, and builds through `shellslim`. Shared rules live in `AGENTS.md`.
 
 A coding task starts with `get_repo_map` → `get_task_context` → `get_symbol_source` → `get_change_impact`. Pass `--sessionattach` or `--localcache` to `init` when those servers are needed; re-running `init` with either flag adds only the flagged servers to existing MCP configs. `repoloop mcp` refreshes the local index to git HEAD before stdio starts. Pass `--no-ensure` to skip that refresh. Dirty working trees keep the commit index; MCP source tools still read uncommitted files live.
 
