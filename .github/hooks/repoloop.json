@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/ensure-index.py",
+        "timeoutSec": 120
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/enforce-repoloop.py",
+        "timeoutSec": 5
+      },
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/shellslim-hook.py",
+        "timeoutSec": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/memory-precheck.py",
+        "timeoutSec": 20
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "command": "python3 .github/hooks/memory-reflect.py",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mamertogiango/Projects/src/repoloop/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/mamertogiango/Projects/src/repoloop
+configfile: pyproject.toml
+testpaths: packages, tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 58 items
+
+packages/core/tests/test_telemetry.py::test_session_telemetry_round_trip PASSED [  1%]
+packages/core/tests/test_tokens.py::test_estimate_tokens_ascii_and_unicode PASSED [  3%]
+packages/core/tests/test_tokens.py::test_truncate_to_tokens_keeps_fitting_text PASSED [  5%]
+packages/core/tests/test_tokens.py::test_truncate_to_tokens_respects_budget PASSED [  6%]
+packages/repoloop/tests/benchmarks/test_benchmarks.py::test_benchmark_build_incremental_compaction_and_query PASSED [  8%]
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_full_then_incremental_edit_rename_delete_reuses_vectors PASSED [ 10%]
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_cross_table_version_pinning_hides_uncommitted_writes PASSED [ 12%]
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_hybrid_search_fts_fallback_dependencies_and_staleness PASSED [ 13%]
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_rollback_and_secret_purge_from_history PASSED [ 15%]
+packages/repoloop/tests/integration/test_change_impact.py::test_change_impact PASSED [ 17%]
+packages/repoloop/tests/integration/test_changed_context.py::test_changed_context PASSED [ 18%]
+packages/repoloop/tests/integration/test_repo_map.py::test_repo_map PASSED [ 20%]
+packages/repoloop/tests/integration/test_repo_map.py::test_repo_map_mcp_registration PASSED [ 22%]
+packages/repoloop/tests/integration/test_session_dedup.py::test_session_dedup PASSED [ 24%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_returns_exact_source PASSED [ 25%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_named_sections PASSED [ 27%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_ambiguous_and_missing PASSED [ 29%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_truncation_continues PASSED [ 31%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_dirty_file_serves_working_copy PASSED [ 32%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_falls_back_to_chunks PASSED [ 34%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_excluded_and_escaping_paths PASSED [ 36%]
+packages/repoloop/tests/integration/test_symbol_source.py::test_mcp_registration_and_telemetry PASSED [ 37%]
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_mode_b_fs_roundtrip_lru_cache_and_mcp_tools PASSED [ 39%]
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_progressive_search_detail PASSED [ 41%]
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_session_stats PASSED [ 43%]
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_s3_store_roundtrip_and_cli_doctor PASSED [ 44%]
+packages/repoloop/tests/integration/test_task_context.py::test_is_test_path PASSED [ 46%]
+packages/repoloop/tests/integration/test_task_context.py::test_task_context_bundle PASSED [ 48%]
+packages/repoloop/tests/unit/test_config_and_discovery.py::test_config_precedence PASSED [ 50%]
+packages/repoloop/tests/unit/test_config_and_discovery.py::test_canonical_repo_id_formats PASSED [ 51%]
+packages/repoloop/tests/unit/test_config_and_discovery.py::test_discovery_excludes_secrets_gitignore_binaries_and_oversized PASSED [ 53%]
+packages/repoloop/tests/unit/test_mcp_budget.py::test_budget_configuration PASSED [ 55%]
+packages/repoloop/tests/unit/test_mcp_budget.py::test_budget_counts_separators_and_whole_records PASSED [ 56%]
+packages/repoloop/tests/unit/test_mcp_budget.py::test_first_snippet_shortens_at_line_boundary PASSED [ 58%]
+packages/repoloop/tests/unit/test_mcp_budget.py::test_compact_warning_and_tiny_budgets PASSED [ 60%]
+packages/repoloop/tests/unit/test_mcp_budget.py::test_named_tokenizer SKIPPED [ 62%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_python_extraction_symbols_docstrings_and_internal_imports PASSED [ 63%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_typescript_extraction PASSED [ 65%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_go_extraction PASSED [ 67%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_rust_extraction PASSED [ 68%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_java_extraction PASSED [ 70%]
+packages/repoloop/tests/unit/test_parsing_and_chunking.py::test_chunker_headers_overlap_and_tier2_fallback PASSED [ 72%]
+packages/repoloop/tests/unit/test_snippet_focus.py::test_query_terms_split_identifiers PASSED [ 74%]
+packages/repoloop/tests/unit/test_snippet_focus.py::test_focus_keeps_signature_handler_and_match PASSED [ 75%]
+packages/repoloop/tests/unit/test_snippet_focus.py::test_no_query_match_falls_back PASSED [ 77%]
+packages/repoloop/tests/unit/test_snippet_focus.py::test_search_output_uses_focused_excerpt PASSED [ 79%]
+packages/repoloop/tests/unit/test_snippet_focus.py::test_nested_function_keeps_innermost_header PASSED [ 81%]
+packages/repoloop/tests/unit/test_snippet_overlap.py::test_reverse_overlap_merges_and_preserves_best_score PASSED [ 82%]
+packages/repoloop/tests/unit/test_snippet_overlap.py::test_nested_hit_splits_lower_ranked_range_and_keeps_other_files PASSED [ 84%]
+packages/repoloop/tests/unit/test_snippet_overlap.py::test_truncation_does_not_hide_unseen_lines PASSED [ 86%]
+packages/repoloop/tests/unit/test_snippet_overlap.py::test_budget_and_compact_modes PASSED [ 87%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_sql_escaping_special_characters PASSED [ 89%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_adaptive_ann_thresholds PASSED [ 91%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_deterministic_tar_packaging_and_checksum_verification PASSED [ 93%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_tar_path_traversal_and_symlink_rejection[../escape.txt-False] PASSED [ 94%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_tar_path_traversal_and_symlink_rejection[/etc/passwd-False] PASSED [ 96%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_tar_path_traversal_and_symlink_rejection[sub/../../escape.txt-False] PASSED [ 98%]
+packages/repoloop/tests/unit/test_storage_and_packaging.py::test_tar_path_traversal_and_symlink_rejection[link_escape-True] PASSED [100%]
+
+=============================== warnings summary ===============================
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_rollback_and_secret_purge_from_history
+  /Users/mamertogiango/Projects/src/repoloop/packages/repoloop/src/repoloop/storage/maintenance.py:232: UserWarning: optimize(cleanup_older_than=0) removes every version except the latest. Any concurrent reader or writer still using an older version will fail. Use a longer cleanup_older_than unless no other process is working on this table.
+    tbl.optimize(cleanup_older_than=timedelta(0), delete_unverified=True)
+
+packages/repoloop/tests/integration/test_builder_and_queries.py::test_rollback_and_secret_purge_from_history
+  /Users/mamertogiango/Projects/src/repoloop/packages/repoloop/src/repoloop/storage/maintenance.py:250: UserWarning: optimize(cleanup_older_than=0) removes every version except the latest. Any concurrent reader or writer still using an older version will fail. Use a longer cleanup_older_than unless no other process is working on this table.
+    meta_tbl.optimize(cleanup_older_than=timedelta(0), delete_unverified=True)
+
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_mode_b_fs_roundtrip_lru_cache_and_mcp_tools
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_mode_b_fs_roundtrip_lru_cache_and_mcp_tools
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_mode_b_fs_roundtrip_lru_cache_and_mcp_tools
+packages/repoloop/tests/integration/test_sync_and_mcp.py::test_s3_store_roundtrip_and_cli_doctor
+  /Users/mamertogiango/Projects/src/repoloop/packages/repoloop/src/repoloop/storage/maintenance.py:80: UserWarning: optimize(cleanup_older_than=0) removes every version except the latest. Any concurrent reader or writer still using an older version will fail. Use a longer cleanup_older_than unless no other process is working on this table.
+    stats = tbl.optimize(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 57 passed, 1 skipped, 6 warnings in 11.10s ==================

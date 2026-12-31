@@ -1,0 +1,67 @@
+{
+  "core": {
+    "tasks": 10,
+    "suite_hits": 10,
+    "baseline_hits": 9,
+    "suite_tokens": 16472,
+    "baseline_tokens": 288739,
+    "suite_elapsed_ms": 2396.2,
+    "baseline_elapsed_ms": 396.7,
+    "suite_grep_fallbacks": 0,
+    "stale_misses": 3,
+    "stale_recovered": 3,
+    "embedder": "fastembed"
+  },
+  "shellslim": {
+    "raw_tokens": 1948,
+    "compact_tokens": 504,
+    "saved_pct": 74.1,
+    "kept": true,
+    "locations": ["tests/test_escape.py:34", "tests/test_escape.py:None"]
+  },
+  "repomem": {
+    "source_tokens": 16,
+    "precheck_tokens": 46,
+    "catalog_tokens": 14,
+    "source_has_gotcha": false,
+    "precheck_has_gotcha": true,
+    "recall_has_gotcha": true,
+    "pass_a_miss": true,
+    "second_session_hit": true,
+    "audit_detects_stale": true,
+    "kept": true
+  },
+  "localcache": {
+    "baseline_task_tokens": 29491,
+    "stored_tokens": 7200,
+    "handle_tokens": 44,
+    "slice_tokens": 200,
+    "kept_default": false,
+    "reason": "The coding tasks did not need spilled tool results."
+  },
+  "decisions": {
+    "docindex": {
+      "default": true,
+      "suite_tokens": 592,
+      "baseline_tokens": 89308,
+      "reason": "API lookup used fewer tokens than reading lockfile and package files."
+    },
+    "repomem": {
+      "default": true,
+      "reason": "precheck returned a gotcha that source search could not see, and a later catalog/MEMORY lookup recovered it."
+    },
+    "shellslim": {
+      "default": true,
+      "saved_pct": 74.1,
+      "reason": "Failing pytest output compressed before frames were mapped."
+    },
+    "sessionattach": {
+      "default": false,
+      "reason": "None of the 10 coding tasks needed a live Chrome, tmux, DB, or debugger session."
+    },
+    "localcache": {
+      "default": false,
+      "reason": "None of the 10 coding tasks needed a spilled tool result."
+    }
+  }
+}

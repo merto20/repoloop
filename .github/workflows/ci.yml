@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-typecheck-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync dependencies
+        run: uv sync --all-packages --all-extras
+
+      - name: Ruff format & lint
+        run: |
+          uv run ruff format --check packages tests
+          uv run ruff check packages tests
+
+      - name: Pyright typecheck
+        run: uv run pyright packages tests
+
+      - name: Unit, integration & benchmark tests
+        run: uv run pytest -v
+
+  s3-direct-minio-smoke:
+    runs-on: ubuntu-latest
+    services:
+      minio:
+        image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -f http://localhost:9000/minio/health/live"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+        command: server /data
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --all-packages --all-extras
+
+      - name: Run Mode A direct S3 & Mode B S3 archive smoke test against MinIO
+        env:
+          AWS_ACCESS_KEY_ID: minioadmin
+          AWS_SECRET_ACCESS_KEY: minioadmin
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_ENDPOINT_URL: http://localhost:9000
+          REPOLOOP_EMBEDDING_PROVIDER: hash
+          REPOLOOP_EMBEDDING_MODEL: hash-v1
+          REPOLOOP_EMBEDDING_DIMS: "64"
+        run: |
+          uv run python -c "
+          import boto3
+          s3 = boto3.client('s3', endpoint_url='http://localhost:9000')
+          s3.create_bucket(Bucket='repoloop-ci')
+          "
+          uv run repoloop build --full --db-uri s3://repoloop-ci/repoloop/ci-direct/db/
+          uv run repoloop doctor --db-uri s3://repoloop-ci/repoloop/ci-direct/db/
+          uv run repoloop query "QueryEngine hybrid search" --db-uri s3://repoloop-ci/repoloop/ci-direct/db/

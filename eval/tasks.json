@@ -1,0 +1,129 @@
+[
+  {
+    "id": "ms-find-escape",
+    "repo": "markupsafe",
+    "kind": "find_symbol",
+    "prompt": "Find the function that escapes HTML characters in untrusted strings.",
+    "query": "escape HTML characters untrusted strings",
+    "symbol": "escape",
+    "gold_files": ["src/markupsafe/__init__.py"],
+    "gold_symbols": ["escape"],
+    "baseline_terms": ["def escape", "HTML-safe"]
+  },
+  {
+    "id": "ms-call-path",
+    "repo": "markupsafe",
+    "kind": "call_path",
+    "prompt": "Explain how escape_silent reaches the inner HTML replacement helper.",
+    "query": "escape_silent None empty string",
+    "symbol": "escape_silent",
+    "gold_files": ["src/markupsafe/__init__.py", "src/markupsafe/_native.py"],
+    "gold_symbols": ["escape_silent", "escape", "_escape_inner"],
+    "baseline_terms": ["escape_silent", "_escape_inner"]
+  },
+  {
+    "id": "ms-failing-test",
+    "repo": "markupsafe",
+    "kind": "failing_test",
+    "prompt": "A MarkupSafe escape test failed. Find the implementation that broke.",
+    "query": "escape ampersand HTML replacement",
+    "symbol": "_escape_inner",
+    "gold_files": ["src/markupsafe/_native.py", "tests/test_escape.py"],
+    "gold_symbols": ["_escape_inner", "test_escape"],
+    "baseline_terms": ["_escape_inner", "test_escape"],
+    "inject": {
+      "path": "src/markupsafe/_native.py",
+      "old": ".replace(\"&\", \"&amp;\")",
+      "new": ".replace(\"&\", \"&\")"
+    },
+    "test_command": [
+      "python",
+      "-m",
+      "pytest",
+      "tests/test_escape.py",
+      "-q",
+      "--tb=short"
+    ],
+    "pythonpath": "src"
+  },
+  {
+    "id": "ms-change-callers",
+    "repo": "markupsafe",
+    "kind": "change_with_callers",
+    "prompt": "Change escape and list the callers and tests that would be affected.",
+    "query": "escape HTML Markup",
+    "symbol": "escape",
+    "gold_files": ["src/markupsafe/__init__.py", "tests/test_escape.py"],
+    "gold_symbols": ["escape", "escape_silent"],
+    "gold_callers": ["escape_silent", "test_escape"],
+    "baseline_terms": ["escape(", "escape_silent"]
+  },
+  {
+    "id": "ms-api-lookup",
+    "repo": "markupsafe",
+    "kind": "api_lookup",
+    "prompt": "Look up the lockfile-pinned pytest.mark.parametrize API used by the escape tests.",
+    "query": "pytest mark parametrize",
+    "library": "pytest",
+    "api_symbol": "parametrize",
+    "gold_files": ["uv.lock", "tests/test_escape.py"],
+    "gold_symbols": ["parametrize"],
+    "baseline_terms": ["parametrize", "pytest"]
+  },
+  {
+    "id": "ufo-find-parseurl",
+    "repo": "ufo",
+    "kind": "find_symbol",
+    "prompt": "Find the function that parses a URL string into protocol, host, pathname, search, and hash.",
+    "query": "parse URL string protocol host pathname",
+    "symbol": "parseURL",
+    "gold_files": ["src/parse.ts"],
+    "gold_symbols": ["parseURL"],
+    "baseline_terms": ["parseURL", "ParsedURL"]
+  },
+  {
+    "id": "ufo-call-path",
+    "repo": "ufo",
+    "kind": "call_path",
+    "prompt": "Explain how parseURL splits pathname, search, and hash.",
+    "query": "parseURL parsePath pathname search hash",
+    "symbol": "parseURL",
+    "gold_files": ["src/parse.ts"],
+    "gold_symbols": ["parseURL", "parsePath"],
+    "baseline_terms": ["parseURL", "parsePath"]
+  },
+  {
+    "id": "ufo-change-callers",
+    "repo": "ufo",
+    "kind": "change_with_callers",
+    "prompt": "Change parseURL and identify callers that construct URLs from the parsed result.",
+    "query": "parseURL callers URL constructor",
+    "symbol": "parseURL",
+    "gold_files": ["src/parse.ts", "src/url.ts"],
+    "gold_symbols": ["parseURL"],
+    "gold_callers": ["$URL", "parseURL"],
+    "baseline_terms": ["parseURL(", "$URL"]
+  },
+  {
+    "id": "mux-find-router",
+    "repo": "mux",
+    "kind": "find_symbol",
+    "prompt": "Find the constructor that creates a new HTTP request router.",
+    "query": "new router instance named routes",
+    "symbol": "NewRouter",
+    "gold_files": ["mux.go"],
+    "gold_symbols": ["NewRouter"],
+    "baseline_terms": ["func NewRouter", "namedRoutes"]
+  },
+  {
+    "id": "mux-call-path",
+    "repo": "mux",
+    "kind": "call_path",
+    "prompt": "Explain how ServeHTTP finds a matching route and dispatches the handler.",
+    "query": "ServeHTTP Match route handler",
+    "symbol": "ServeHTTP",
+    "gold_files": ["mux.go"],
+    "gold_symbols": ["ServeHTTP", "Match"],
+    "baseline_terms": ["ServeHTTP", "r.Match"]
+  }
+]

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repoloop-attach"
+version = "0.1.0"
+description = "Attach AI agents to already-running Chrome, tmux, database, and debugger sessions"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = ["repoloop-core", "mcp>=1.2.0"]
+
+[project.urls]
+Homepage = "https://github.com/merto20/repoloop"
+Repository = "https://github.com/merto20/repoloop"
+Issues = "https://github.com/merto20/repoloop/issues"
+
+[project.optional-dependencies]
+chrome = ["playwright>=1.49.0"]
+postgres = ["psycopg[binary]>=3.2.0"]
+
+[project.scripts]
+sessionattach = "sessionattach.cli:main"
+
+[tool.uv.sources]
+repoloop-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sessionattach"]

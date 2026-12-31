@@ -1,0 +1,7 @@
+service:
+  name: sample-api
+  port: 8080
+
+database:
+  engine: lancedb
+  mode: snapshot

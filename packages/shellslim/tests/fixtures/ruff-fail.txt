@@ -1,0 +1,29 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> /tmp/shellslim-ruff-bad.py:1:1
+  |
+1 | import os
+  | ^^^^^^^^^
+2 | x=1
+  |
+help: Organize imports
+  |
+1 | import os
+2 +
+3 | x=1
+  |
+
+F401 [*] `os` imported but unused
+ --> /tmp/shellslim-ruff-bad.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | x=1
+  |
+help: Remove unused import: `os`
+  |
+  - import os
+1 | x=1
+  |
+
+Found 2 errors.
+[*] 2 fixable with `--fix`.

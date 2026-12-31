@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/ensure-index.py",
+        "timeout": 120,
+        "failClosed": false
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": ".cursor/hooks/enforce-repoloop.py",
+        "matcher": "Grep|Glob|Task",
+        "timeout": 5,
+        "failClosed": true
+      },
+      {
+        "command": ".cursor/hooks/shellslim-hook.py",
+        "matcher": "Shell",
+        "timeout": 5,
+        "failClosed": false
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/memory-precheck.py",
+        "matcher": "StrReplace|Write",
+        "timeout": 20,
+        "failClosed": false
+      }
+    ],
+    "stop": [
+      {
+        "command": ".cursor/hooks/memory-reflect.py",
+        "timeout": 5,
+        "failClosed": false,
+        "loop_limit": 1
+      }
+    ]
+  }
+}

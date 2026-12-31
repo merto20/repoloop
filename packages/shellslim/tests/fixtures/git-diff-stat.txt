@@ -1,0 +1,16 @@
+ .cursor/mcp.json                                   |  2 +
+ .github/workflows/ci.yml                           | 10 +--
+ .mcp.json                                          |  2 +
+ .vscode/mcp.json                                   |  2 +
+ AGENTS.md                                          |  5 +-
+ README.md                                          | 19 +++++-
+ docs/agent-integration.md                          |  2 +-
+ docs/contributing-and-languages.md                 | 26 +++----
+ docs/enforcing-repoloop.md                        |  6 +-
+ .../repoloop/src/repoloop/mcp_server/budget.py   |  8 +--
+ .../tests/integration/test_sync_and_mcp.py         |  7 +-
+ packages/repoloop/tests/unit/test_mcp_budget.py   |  4 +-
+ .../repoloop/tests/unit/test_snippet_overlap.py   | 11 ++-
+ pyproject.toml                                     | 74 +++++++++-----------
+ uv.lock                                            | 79 +++++++++++++++++++---
+ 15 files changed, 167 insertions(+), 90 deletions(-)

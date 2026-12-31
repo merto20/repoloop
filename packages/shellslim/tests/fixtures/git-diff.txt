@@ -1,0 +1,540 @@
+diff --git a/.cursor/mcp.json b/.cursor/mcp.json
+index a4108d9..4985858 100644
+--- a/.cursor/mcp.json
++++ b/.cursor/mcp.json
+@@ -6,6 +6,8 @@
+         "run",
+         "--directory",
+         "${workspaceFolder}",
++        "--package",
++        "repoloop",
+         "--extra",
+         "fastembed",
+         "repoloop",
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 17863a3..1a70bcb 100755
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -20,15 +20,15 @@ jobs:
+         run: uv python install 3.12
+ 
+       - name: Sync dependencies
+-        run: uv sync --extra s3
++        run: uv sync --all-packages --extra s3
+ 
+       - name: Ruff format & lint
+         run: |
+-          uv run ruff format --check src tests
+-          uv run ruff check src tests
++          uv run ruff format --check packages tests
++          uv run ruff check packages tests
+ 
+       - name: Pyright typecheck
+-        run: uv run pyright src tests
++        run: uv run pyright packages tests
+ 
+       - name: Unit, integration & benchmark tests
+         run: uv run pytest -v
+@@ -58,7 +58,7 @@ jobs:
+           enable-cache: true
+ 
+       - name: Sync dependencies
+-        run: uv sync --extra s3
++        run: uv sync --all-packages --extra s3
+ 
+       - name: Run Mode A direct S3 & Mode B S3 archive smoke test against MinIO
+         env:
+diff --git a/.mcp.json b/.mcp.json
+index 0fe2456..1dfab25 100644
+--- a/.mcp.json
++++ b/.mcp.json
+@@ -6,6 +6,8 @@
+         "run",
+         "--directory",
+         ".",
++        "--package",
++        "repoloop",
+         "--extra",
+         "fastembed",
+         "repoloop",
+diff --git a/.vscode/mcp.json b/.vscode/mcp.json
+index 9325987..5a1f462 100644
+--- a/.vscode/mcp.json
++++ b/.vscode/mcp.json
+@@ -7,6 +7,8 @@
+         "run",
+         "--directory",
+         "${workspaceFolder}",
++        "--package",
++        "repoloop",
+         "--extra",
+         "fastembed",
+         "repoloop",
+diff --git a/AGENTS.md b/AGENTS.md
+index f169319..80a3336 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -27,5 +27,6 @@ If the MCP tools are unavailable, tell the user that `repoloop` is not connecte
+ - Keep responses within the default `max_tokens` budget. Raise it only when results are truncated or insufficient.
+ - Avoid re-fetching unchanged code. Keep a stable `session_id` and pass `exclude_seen=true` on `search_code` and `get_symbol_source`. Use `force_refresh=true` only to re-read on purpose, and `reset_context=true` after context compaction.
+ - Respect `[index: ...]` and `[DIRTY]` warnings. `get_symbol_source`, `get_file_outline`, and `get_changed_context` already read dirty files from the working tree. Verify hits from `search_code`, `find_symbol`, `get_dependencies`, `get_change_impact`, and `get_task_context` against the working copy when a file is dirty or the index is stale.
+-- Call `index_status(refresh=true)` after pulling new commits. Rebuild with `uv run --extra fastembed repoloop build` when the index is missing or badly drifted.
+-- Audit usage with `uv run repoloop stats --session`.
++- Call `index_status(refresh=true)` after pulling new commits. Rebuild with `uv run --package repoloop --extra fastembed repoloop build` when the index is missing or badly drifted.
++- Audit usage with `uv run --package repoloop repoloop stats --session`.
++- Pass the same `task_id` across all `repoloop` calls for a single coding task, if `telemetry = true`.
+diff --git a/README.md b/README.md
+index 0cb3b71..7177838 100755
+--- a/README.md
++++ b/README.md
+@@ -23,8 +23,8 @@
+ 
+ ```bash
+ uv tool install "repoloop[all]"
+-# Or from source inside this repo:
+-uv sync --extra all
++# Or from source inside this monorepo:
++uv sync --all-packages --all-extras
+ ```
+ 
+ ### Quickstart — Mode B (Local / NAS / GitHub Releases Snapshot)
+@@ -65,7 +65,7 @@ repoloop query "authentication token verification"
+ repoloop mcp --repo /path/to/your/repo
+ ```
+ 
+-This repository dogfoods `repoloop`: commit `.repoloop.toml`, MCP configs, and `AGENTS.md`, then build a local index with `uv run --extra fastembed repoloop build --full`. See [docs/agent-integration.md](./docs/agent-integration.md) for copy-paste `.vscode/mcp.json`, `.mcp.json`, Cursor configs, and the general agent instruction snippet.
++This repository is a `uv` workspace monorepo and dogfoods `repoloop`: commit `.repoloop.toml`, MCP configs, and `AGENTS.md`, then build a local index with `uv run --package repoloop --extra fastembed repoloop build --full`. See [docs/agent-integration.md](./docs/agent-integration.md) for copy-paste `.vscode/mcp.json`, `.mcp.json`, Cursor configs, and the general agent instruction snippet.
+ 
+ ---
+ 
+@@ -76,6 +76,19 @@ This repository dogfoods `repoloop`: commit `.repoloop.toml`, MCP configs, and
+ 
+ ---
+ 
++## Workspace Layout
++
++This GitHub repository is a `uv` workspace. Shared agent instructions in `AGENTS.md` apply to every package.
++
++| Package | Path | Role |
++| :--- | :--- | :--- |
++| `repoloop-core` | `packages/core` | Shared token-budget and session-telemetry helpers |
++| `repoloop` | `packages/repoloop` | Repository indexer, sync, and read-only MCP server |
++
++Later work adds `shellslim`, `docindex`, and `repomem` as additional workspace members.
++
++---
++
+ ## Documentation & Runbooks
+ 
+ ### Documentation (`docs/`)
+diff --git a/docs/agent-integration.md b/docs/agent-integration.md
+index d3398f0..5879ea8 100755
+--- a/docs/agent-integration.md
++++ b/docs/agent-integration.md
+@@ -26,7 +26,7 @@ If installed via `uv` inside a local checkout rather than `uv tool install`:
+     "repoloop": {
+       "type": "stdio",
+       "command": "uv",
+-      "args": ["run", "--directory", "${workspaceFolder}", "--extra", "fastembed", "repoloop", "mcp", "--repo", "${workspaceFolder}"]
++      "args": ["run", "--directory", "${workspaceFolder}", "--package", "repoloop", "--extra", "fastembed", "repoloop", "mcp", "--repo", "${workspaceFolder}"]
+     }
+   }
+ }
+diff --git a/docs/contributing-and-languages.md b/docs/contributing-and-languages.md
+index 21c9fc0..fd8a854 100755
+--- a/docs/contributing-and-languages.md
++++ b/docs/contributing-and-languages.md
+@@ -5,12 +5,12 @@
+ ```bash
+ git clone <repo-url>
+ cd repoloop
+-uv sync --extra all
++uv sync --all-packages --all-extras
+ 
+ # Format, lint, typecheck, and run tests
+-uv run ruff format src tests
+-uv run ruff check src tests
+-uv run pyright src tests
++uv run ruff format packages tests
++uv run ruff check packages tests
++uv run pyright packages tests
+ uv run pytest -v
+ ```
+ 
+@@ -22,27 +22,27 @@ uv run pytest -v
+    ```bash
+    uv run python -c "import tree_sitter_language_pack as tslp; print(tslp.get_language('kotlin'))"
+    ```
+-2. **Create a `.scm` query** under `src/repoloop/parsing/queries/<language>.scm` using standard capture names:
++2. **Create a `.scm` query** under `packages/repoloop/src/repoloop/parsing/queries/<language>.scm` using standard capture names:
+    - Symbols: `@class.def` / `@class.name`, `@interface.def` / `@interface.name`, `@type.def` / `@type.name`, `@function.def` / `@function.name`, `@method.def` / `@method.name`, `@constant.def` / `@constant.name`.
+    - Edges: `@import.target`, `@export.target`, `@call.target`.
+-3. **Register file extensions** in `EXTENSION_MAP` inside `src/repoloop/parsing/registry.py`.
+-4. **Update optional helpers** in `src/repoloop/parsing/extractor.py` if the language has custom enclosing-parent syntax, inheritance clauses, or relative import path resolution (`resolve_import_path`).
+-5. **Add golden fixtures & tests** in `tests/fixtures/sample_repo/` and `tests/unit/test_parsing_and_chunking.py`.
++3. **Register file extensions** in `EXTENSION_MAP` inside `packages/repoloop/src/repoloop/parsing/registry.py`.
++4. **Update optional helpers** in `packages/repoloop/src/repoloop/parsing/extractor.py` if the language has custom enclosing-parent syntax, inheritance clauses, or relative import path resolution (`resolve_import_path`).
++5. **Add golden fixtures & tests** in `packages/repoloop/tests/fixtures/sample_repo/` and `packages/repoloop/tests/unit/test_parsing_and_chunking.py`.
+ 
+ ---
+ 
+ ## Adding an Embedding Provider
+ 
+-1. Implement the `Embedder` protocol in `src/repoloop/embeddings/<provider>.py` (`provider`, `model_id`, `dims`, `embed_batch`, `embed_query`).
+-2. Add the provider literal to `EmbeddingsConfig.provider` in `src/repoloop/config.py`.
+-3. Wire instantiation inside `create_embedder()` in `src/repoloop/embeddings/base.py`.
++1. Implement the `Embedder` protocol in `packages/repoloop/src/repoloop/embeddings/<provider>.py` (`provider`, `model_id`, `dims`, `embed_batch`, `embed_query`).
++2. Add the provider literal to `EmbeddingsConfig.provider` in `packages/repoloop/src/repoloop/config.py`.
++3. Wire instantiation inside `create_embedder()` in `packages/repoloop/src/repoloop/embeddings/base.py`.
+ 4. Add unit tests verifying batching, dimension reporting, and `EmbedderUnavailableError` fallback behavior.
+ 
+ ---
+ 
+ ## Adding a Mode B Storage Adapter
+ 
+-1. Implement `SnapshotStore` (`read_manifest`, `write_manifest`, `upload_artifact`, `download_artifact`, `list_artifacts`, `delete_artifact`) under `src/repoloop/sync/`.
++1. Implement `SnapshotStore` (`read_manifest`, `write_manifest`, `upload_artifact`, `download_artifact`, `list_artifacts`, `delete_artifact`) under `packages/repoloop/src/repoloop/sync/`.
+ 2. Ensure `write_manifest()` writes `latest.json` atomically **only after** `upload_artifact()` succeeds.
+ 3. Register the adapter in `StorageConfig.adapter` (`config.py`) and `create_snapshot_store()` (`sync/base.py`).
+-4. Add a round-trip test in `tests/integration/test_sync_and_mcp.py`.
++4. Add a round-trip test in `packages/repoloop/tests/integration/test_sync_and_mcp.py`.
+diff --git a/docs/enforcing-repoloop.md b/docs/enforcing-repoloop.md
+index 31d8322..9ebac8d 100644
+--- a/docs/enforcing-repoloop.md
++++ b/docs/enforcing-repoloop.md
+@@ -268,13 +268,13 @@ get_symbol_source(name="verify_token", rel_path="src/auth/tokens.py", context_li
+ 
+ ```bash
+ # Should deny Grep on src/
+-echo '{"tool_name":"Grep","tool_input":{"path":"src"}}' | .cursor/hooks/enforce-repoloop.py
++echo '{"tool_name":"Grep","tool_input":{"path":"packages"}}' | .cursor/hooks/enforce-repoloop.py
+ 
+ # Should deny full-file Read on a Python file
+-echo '{"tool_name":"Read","tool_input":{"path":"src/repoloop/cli.py"}}' | .cursor/hooks/enforce-repoloop.py
++echo '{"tool_name":"Read","tool_input":{"path":"packages/repoloop/src/repoloop/cli.py"}}' | .cursor/hooks/enforce-repoloop.py
+ 
+ # Should allow narrow Read (<= 80 lines) for StrReplace context
+-echo '{"tool_name":"Read","tool_input":{"path":"src/repoloop/cli.py","offset":1,"limit":40}}' | .cursor/hooks/enforce-repoloop.py
++echo '{"tool_name":"Read","tool_input":{"path":"packages/repoloop/src/repoloop/cli.py","offset":1,"limit":40}}' | .cursor/hooks/enforce-repoloop.py
+ 
+ # Should deny Task without repoloop in prompt
+ echo '{"tool_name":"Task","tool_input":{"subagent_type":"explore","prompt":"find all queries"}}' | .cursor/hooks/enforce-repoloop.py
+diff --git a/packages/repoloop/src/repoloop/mcp_server/budget.py b/packages/repoloop/src/repoloop/mcp_server/budget.py
+index 013720a..023c599 100644
+--- a/packages/repoloop/src/repoloop/mcp_server/budget.py
++++ b/packages/repoloop/src/repoloop/mcp_server/budget.py
+@@ -9,13 +9,7 @@ from functools import lru_cache
+ 
+ from repoloop.config import MCPConfig
+ from repoloop.mcp_server.telemetry import CallUsage
+-
+-
+-def estimate_tokens(text: str) -> int:
+-    """Allow three ASCII bytes per token and count non-ASCII bytes individually."""
+-    size = len(text.encode("utf-8"))
+-    ascii_count = len(text) if text.isascii() else sum(c.isascii() for c in text)
+-    return size - ascii_count + (ascii_count + 2) // 3
++from repoloop_core.tokens import estimate_tokens as estimate_tokens
+ 
+ 
+ @lru_cache
+diff --git a/packages/repoloop/tests/integration/test_sync_and_mcp.py b/packages/repoloop/tests/integration/test_sync_and_mcp.py
+index 4a4ca63..793503c 100755
+--- a/packages/repoloop/tests/integration/test_sync_and_mcp.py
++++ b/packages/repoloop/tests/integration/test_sync_and_mcp.py
+@@ -184,7 +184,9 @@ def test_progressive_search_detail(tmp_path: Path) -> None:
+         assert "return verify_token(token)" not in output
+         assert "```" not in output
+ 
+-    module = toolbox.search_code("verify_token", path_prefix=path, kind="module", detail="signature")
++    module = toolbox.search_code(
++        "verify_token", path_prefix=path, kind="module", detail="signature"
++    )
+     assert "module" in module
+     assert "from .tokens import" not in module
+ 
+@@ -256,7 +258,8 @@ def test_session_stats(tmp_path: Path) -> None:
+     assert data["truncated"] >= 1
+ 
+     result = CliRunner().invoke(
+-        app, ["stats", "--session", "--repo", str(repo)],
++        app,
++        ["stats", "--session", "--repo", str(repo)],
+         env={"REPOLOOP_CACHE_DIR": str(cache), "REPOLOOP_MCP_INPUT_USD_PER_MILLION": "3"},
+     )
+     assert result.exit_code == 0, result.output
+diff --git a/packages/repoloop/tests/unit/test_mcp_budget.py b/packages/repoloop/tests/unit/test_mcp_budget.py
+index 8f1f5b3..b10654a 100644
+--- a/packages/repoloop/tests/unit/test_mcp_budget.py
++++ b/packages/repoloop/tests/unit/test_mcp_budget.py
+@@ -11,7 +11,9 @@ def test_budget_configuration(tmp_path: Path) -> None:
+         '[mcp]\ndefault_max_tokens = 90\nhard_max_tokens = 180\ndefault_detail = "signature"\n'
+     )
+     config = load_config(
+-        tmp_path, user_config_file=tmp_path / "missing", env={"REPOLOOP_MCP_HARD_MAX_TOKENS": "120"}
++        tmp_path,
++        user_config_file=tmp_path / "missing",
++        env={"REPOLOOP_MCP_HARD_MAX_TOKENS": "120"},
+     ).mcp
+     assert config.default_detail == "signature"
+     assert ResponseBudget.resolve(config, None).limit == 90
+diff --git a/packages/repoloop/tests/unit/test_snippet_overlap.py b/packages/repoloop/tests/unit/test_snippet_overlap.py
+index 87620f0..ecd8341 100644
+--- a/packages/repoloop/tests/unit/test_snippet_overlap.py
++++ b/packages/repoloop/tests/unit/test_snippet_overlap.py
+@@ -11,8 +11,15 @@ def _hit(start: int, end: int, path: str = "a.py", name: str = "run") -> SearchH
+     header = f"# File: {path} | Symbol: {name} (function) | Lines: {start}-{end}"
+     body = "\n".join(f"line_{i}()" for i in range(start, end + 1))
+     return SearchHit(
+-        f"{path}:{start}:{end}:{name}", path, "python", name, "function", start, end,
+-        f"{header}\n{body}", 0.9,
++        f"{path}:{start}:{end}:{name}",
++        path,
++        "python",
++        name,
++        "function",
++        start,
++        end,
++        f"{header}\n{body}",
++        0.9,
+     )
+ 
+ 
+diff --git a/pyproject.toml b/pyproject.toml
+index 5e9f51e..4a8afc5 100755
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,45 +1,20 @@
+-[build-system]
+-requires = ["hatchling>=1.25.0"]
+-build-backend = "hatchling.build"
+-
+ [project]
+-name = "repoloop"
++name = "repoloop-workspace"
+ version = "0.1.0"
+-description = "LanceDB-powered repository indexer, dual-mode network sync, and local MCP server for AI coding agents"
++description = "Local-first AI coding agent tools: repoloop workspace"
+ readme = "README.md"
+-license = { file = "LICENSE" }
++license = { text = "MIT" }
+ requires-python = ">=3.12"
+ dependencies = [
+-    "lancedb>=0.20.0",
+-    "pyarrow>=18.0.0",
+-    "tree-sitter>=0.23.0",
+-    "tree-sitter-language-pack>=0.6.0",
+-    "pydantic>=2.9.0",
+-    "pydantic-settings>=2.6.0",
+-    "typer>=0.12.0",
+-    "rich>=13.9.0",
+-    "pathspec>=0.12.0",
+-    "zstandard>=0.23.0",
+-    "filelock>=3.16.0",
+-    "httpx>=0.27.0",
+-    "mcp>=1.2.0",
+-    "tomli-w>=1.0.0",
++    "repoloop",
++    "repoloop-core",
+ ]
+ 
+ [project.optional-dependencies]
+-fastembed = [
+-    "fastembed>=0.4.0",
+-]
+-s3 = [
+-    "boto3>=1.35.0",
+-]
+-all = [
+-    "fastembed>=0.4.0",
+-    "boto3>=1.35.0",
+-]
+-tokens = [
+-    "tiktoken>=0.8",
+-]
++fastembed = ["repoloop[fastembed]"]
++s3 = ["repoloop[s3]"]
++all = ["repoloop[all]"]
++tokens = ["repoloop[tokens]", "repoloop-core[tokens]"]
+ 
+ [dependency-groups]
+ dev = [
+@@ -50,29 +25,46 @@ dev = [
+     "boto3>=1.35.0",
+ ]
+ 
+-[project.scripts]
+-repoloop = "repoloop.cli:app"
++[tool.uv]
++package = false
++
++[tool.uv.workspace]
++members = ["packages/*"]
+ 
+-[tool.hatch.build.targets.wheel]
+-packages = ["src/repoloop"]
++[tool.uv.sources]
++repoloop = { workspace = true }
++repoloop-core = { workspace = true }
+ 
+ [tool.ruff]
+ target-version = "py312"
+ line-length = 100
+-src = ["src", "tests"]
++src = [
++    "packages/core/src",
++    "packages/core/tests",
++    "packages/repoloop/src",
++    "packages/repoloop/tests",
++    "tests",
++]
+ 
+ [tool.ruff.lint]
+ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ ignore = ["B008", "E501"]
+ 
++[tool.ruff.lint.isort]
++known-first-party = ["repoloop", "repoloop_core"]
++
+ [tool.pyright]
+ pythonVersion = "3.12"
+-include = ["src", "tests"]
++include = ["packages", "tests"]
+ typeCheckingMode = "standard"
+ reportMissingTypeStubs = false
++extraPaths = [
++    "packages/core/src",
++    "packages/repoloop/src",
++]
+ 
+ [tool.pytest.ini_options]
+-testpaths = ["tests"]
++testpaths = ["packages", "tests"]
+ asyncio_mode = "auto"
+ asyncio_default_fixture_loop_scope = "function"
+ markers = [
+diff --git a/uv.lock b/uv.lock
+index e12f567..7e0283c 100755
+--- a/uv.lock
++++ b/uv.lock
+@@ -14,6 +14,13 @@ resolution-markers = [
+     "python_full_version < '3.13' and sys_platform != 'win32'",
+ ]
+ 
++[manifest]
++members = [
++    "repoloop",
++    "repoloop-core",
++    "repoloop-workspace",
++]
++
+ [[package]]
+ name = "annotated-doc"
+ version = "0.0.7"
+@@ -1661,7 +1668,7 @@ wheels = [
+ [[package]]
+ name = "repoloop"
+ version = "0.1.0"
+-source = { editable = "." }
++source = { editable = "packages/repoloop" }
+ dependencies = [
+     { name = "filelock" },
+     { name = "httpx" },
+@@ -1671,6 +1678,7 @@ dependencies = [
+     { name = "pyarrow" },
+     { name = "pydantic" },
+     { name = "pydantic-settings" },
++    { name = "repoloop-core" },
+     { name = "rich" },
+     { name = "tomli-w" },
+     { name = "tree-sitter" },
+@@ -1694,15 +1702,6 @@ tokens = [
+     { name = "tiktoken" },
+ ]
+ 
+-[package.dev-dependencies]
+-dev = [
+-    { name = "boto3" },
+-    { name = "pyright" },
+-    { name = "pytest" },
+-    { name = "pytest-asyncio" },
+-    { name = "ruff" },
+-]
+-
+ [package.metadata]
+ requires-dist = [
+     { name = "boto3", marker = "extra == 'all'", specifier = ">=1.35.0" },
+@@ -1717,6 +1716,7 @@ requires-dist = [
+     { name = "pyarrow", specifier = ">=18.0.0" },
+     { name = "pydantic", specifier = ">=2.9.0" },
+     { name = "pydantic-settings", specifier = ">=2.6.0" },
++    { name = "repoloop-core", editable = "packages/core" },
+     { name = "rich", specifier = ">=13.9.0" },
+     { name = "tiktoken", marker = "extra == 'tokens'", specifier = ">=0.8" },
+     { name = "tomli-w", specifier = ">=1.0.0" },
+@@ -1727,6 +1727,65 @@ requires-dist = [
+ ]
+ provides-extras = ["fastembed", "s3", "all", "tokens"]
+ 
++[[package]]
++name = "repoloop-core"
++version = "0.1.0"
++source = { editable = "packages/core" }
++
++[package.optional-dependencies]
++tokens = [
++    { name = "tiktoken" },
++]
++
++[package.metadata]
++requires-dist = [{ name = "tiktoken", marker = "extra == 'tokens'", specifier = ">=0.8" }]
++provides-extras = ["tokens"]
++
++[[package]]
++name = "repoloop-workspace"
++version = "0.1.0"
++source = { virtual = "." }
++dependencies = [
++    { name = "repoloop" },
++    { name = "repoloop-core" },
++]
++
++[package.optional-dependencies]
++all = [
++    { name = "repoloop", extra = ["all"] },
++]
++fastembed = [
++    { name = "repoloop", extra = ["fastembed"] },
++]
++s3 = [
++    { name = "repoloop", extra = ["s3"] },
++]
++tokens = [
++    { name = "repoloop", extra = ["tokens"] },
++    { name = "repoloop-core", extra = ["tokens"] },
++]
++
++[package.dev-dependencies]
++dev = [
++    { name = "boto3" },
++    { name = "pyright" },
++    { name = "pytest" },
++    { name = "pytest-asyncio" },
++    { name = "ruff" },
++]
++
++[package.metadata]
++requires-dist = [
++    { name = "repoloop", editable = "packages/repoloop" },
++    { name = "repoloop", extras = ["all"], marker = "extra == 'all'", editable = "packages/repoloop" },
++    { name = "repoloop", extras = ["fastembed"], marker = "extra == 'fastembed'", editable = "packages/repoloop" },
++    { name = "repoloop", extras = ["s3"], marker = "extra == 's3'", editable = "packages/repoloop" },
++    { name = "repoloop", extras = ["tokens"], marker = "extra == 'tokens'", editable = "packages/repoloop" },
++    { name = "repoloop-core", editable = "packages/core" },
++    { name = "repoloop-core", extras = ["tokens"], marker = "extra == 'tokens'", editable = "packages/core" },
++]
++provides-extras = ["fastembed", "s3", "all", "tokens"]
++
+ [package.metadata.requires-dev]
+ dev = [
+     { name = "boto3", specifier = ">=1.35.0" },

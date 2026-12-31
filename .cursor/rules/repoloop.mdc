@@ -1,0 +1,36 @@
+---
+description: Enforce repoloop MCP server usage on every AI turn without exception
+alwaysApply: true
+---
+
+# repoloop MCP (Mandatory)
+
+You MUST use the `repoloop` MCP server on every turn that needs repository context. No exceptions. If the tools are unavailable, tell the user that `repoloop` is not connected before falling back.
+
+## Hard rules
+
+- **Do not** call `Grep`, `Glob`, or full-file `Read` on indexed source files while `repoloop` is connected.
+- **Before editing** any existing symbol with `StrReplace`, call `get_symbol_source` (with `context_lines=3` when surrounding lines are needed) and `get_change_impact`.
+- **Subagents (`Task`):** Every `explore` or `generalPurpose` subagent prompt MUST explicitly instruct the subagent to use `repoloop` MCP tools instead of `Grep`, `Glob`, or full-file `Read`.
+- Narrow `Read(offset=..., limit<=80)` is allowed only for non-symbol lines (e.g. top-level imports) immediately before `StrReplace`.
+
+## Core loop
+
+A coding task starts with this loop:
+
+1. Orient with `get_repo_map` (scope with `path_prefix` when known).
+2. Start the task with `get_task_context`. Expand only if insufficient.
+3. Read the code you will change with `get_symbol_source` (`context_lines=2..5` for edits).
+4. Before editing, call `get_change_impact`.
+
+Use `find_symbol`, `search_code` (`limit=3`, `detail="minimal"`), `get_file_outline(detail="skeleton")`, `get_dependencies`, and `get_changed_context(detail="symbols")` only when the core loop needs them. After a `shellslim` failure, pass the `file:line` frames as `get_task_context(locations=...)` or `map_locations(traceback_text=...)`.
+
+Keep `max_tokens` at default unless truncated. Use `session_id` + `exclude_seen=true` to avoid re-fetching unchanged code. Respect `[index: ...]` and `[DIRTY]` warnings. `get_symbol_source`, `get_file_outline`, and `get_changed_context` already read dirty files from the working tree. Call `index_status(refresh=true)` after pulling commits. `repoloop mcp` runs `repoloop ensure` on startup.
+
+## Secondary tools
+
+1. Run tests, linters, and builds through `shellslim`.
+2. Use `docindex` (`resolve_library` → `get_api_signature` / `query_docs`) for third-party APIs.
+3. Call `repomem.precheck` before editing risky files, `remember` non-obvious gotchas or failed attempts, `reflect` at wrap-up after edits, `audit` when memories may be stale, and `get_ticket_brief` when starting from an issue or spec.
+4. If `sessionattach` is configured, call `list_targets` then `attach_session`. Do not launch a fresh unauthenticated session.
+5. If `localcache` is configured, `cache_put` large tool results and `cache_get` only the slice needed this turn.

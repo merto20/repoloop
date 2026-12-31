@@ -1,0 +1,20 @@
+[
+  {
+    "id": "markupsafe",
+    "language": "python",
+    "url": "https://github.com/pallets/markupsafe.git",
+    "sha": "4e111271b1494995708a9e878a10829b5e10c7ba"
+  },
+  {
+    "id": "ufo",
+    "language": "typescript",
+    "url": "https://github.com/unjs/ufo.git",
+    "sha": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6"
+  },
+  {
+    "id": "mux",
+    "language": "go",
+    "url": "https://github.com/gorilla/mux.git",
+    "sha": "db9d1d0073d27a0a2d9a8c1bc52aa0af4374d265"
+  }
+]

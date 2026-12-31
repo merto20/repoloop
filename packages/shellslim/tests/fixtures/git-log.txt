@@ -1,0 +1,15 @@
+c75330b Initialize repoloop package structure, CLI, configuration, discovery, and embedding providers
+802ac5c Enforce repoloop MCP usage with PreToolUse hooks, strict rules, and telemetry
+bc9bcfa Enhance MCP symbol source context lines, snippet tracking, and performance optimizations
+3497df5 Add repo-level dogfooding configuration and agent rules for repoloop
+b2b773a Add get_repo_map MCP tool for repository orientation
+5c14528 Add get_changed_context MCP tool and update dirty file handling
+ab6e581 Add opt-in session context deduplication for MCP tools
+431eb8a Add integration tests for get_change_impact MCP tool
+5b44a3b Add get_change_impact MCP tool for symbol change safety analysis
+d57cde7 Add get_task_context MCP tool and query-focused snippet excerpts
+b3dc12e Add get_symbol_source MCP tool for exact symbol source retrieval
+735e113 Add local MCP session telemetry and session stats CLI command
+cfc1d5b Add skeleton detail level to get_file_outline MCP tool and merge overlapping search snippets
+1cf8c18 Add configurable token budgets and tokenizers for MCP server responses
+f3f2909 Add progressive detail levels to search_code MCP tool

@@ -1,0 +1,76 @@
+{
+  "servers": {
+    "repoloop": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${workspaceFolder}",
+        "--package",
+        "repoloop",
+        "--extra",
+        "fastembed",
+        "repoloop",
+        "mcp",
+        "--repo",
+        "${workspaceFolder}",
+        "--no-startup-sync"
+      ]
+    },
+    "docindex": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${workspaceFolder}",
+        "--package",
+        "docindex",
+        "docindex",
+        "mcp"
+      ]
+    },
+    "repomem": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${workspaceFolder}",
+        "--package",
+        "repomem",
+        "repomem",
+        "mcp",
+        "--repo",
+        "${workspaceFolder}"
+      ]
+    },
+    "sessionattach": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${workspaceFolder}",
+        "--package",
+        "sessionattach",
+        "sessionattach",
+        "mcp"
+      ]
+    },
+    "localcache": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${workspaceFolder}",
+        "--package",
+        "localcache",
+        "localcache",
+        "mcp"
+      ]
+    }
+  }
+}

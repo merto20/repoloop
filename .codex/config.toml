@@ -1,0 +1,58 @@
+[mcp_servers.repoloop]
+command = "uv"
+args = [
+  "run",
+  "--directory",
+  ".",
+  "--package",
+  "repoloop",
+  "--extra",
+  "fastembed",
+  "repoloop",
+  "mcp",
+  "--repo",
+  ".",
+  "--no-startup-sync",
+]
+
+[mcp_servers.docindex]
+command = "uv"
+args = ["run", "--directory", ".", "--package", "docindex", "docindex", "mcp"]
+
+[mcp_servers.repomem]
+command = "uv"
+args = [
+  "run",
+  "--directory",
+  ".",
+  "--package",
+  "repomem",
+  "repomem",
+  "mcp",
+  "--repo",
+  ".",
+]
+
+[mcp_servers.sessionattach]
+command = "uv"
+args = [
+  "run",
+  "--directory",
+  ".",
+  "--package",
+  "sessionattach",
+  "sessionattach",
+  "mcp",
+]
+
+[mcp_servers.localcache]
+command = "uv"
+args = [
+  "run",
+  "--directory",
+  ".",
+  "--package",
+  "localcache",
+  "localcache",
+  "mcp",
+]

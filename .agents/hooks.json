@@ -1,0 +1,62 @@
+{
+  "repoloop-session": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/ensure-index.py",
+        "timeout": 120
+      }
+    ]
+  },
+  "repoloop-enforce": {
+    "PreToolUse": [
+      {
+        "matcher": "grep_search|find_by_name|list_dir|read_file|view_file|invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/enforce-repoloop.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "repoloop-shellslim": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/shellslim-hook.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "repoloop-precheck": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/memory-precheck.py",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "repoloop-reflect": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/memory-reflect.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

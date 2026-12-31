@@ -1,0 +1,108 @@
+[project]
+name = "repoloop-workspace"
+version = "0.1.0"
+description = "Local-first AI coding agent tools: repoloop workspace"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+  "repoloop",
+  "repoloop-core",
+  "repoloop-shell",
+  "repoloop-docs",
+  "repoloop-mem",
+  "repoloop-attach",
+  "repoloop-cache",
+]
+
+[project.optional-dependencies]
+fastembed = ["repoloop[fastembed]"]
+s3 = ["repoloop[s3]"]
+all = ["repoloop[all]"]
+tokens = ["repoloop[tokens]", "repoloop-core[tokens]"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.24.0",
+  "ruff>=0.8.0",
+  "pyright>=1.1.390",
+  "boto3>=1.35.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+repoloop = { workspace = true }
+repoloop-core = { workspace = true }
+repoloop-shell = { workspace = true }
+repoloop-docs = { workspace = true }
+repoloop-mem = { workspace = true }
+repoloop-attach = { workspace = true }
+repoloop-cache = { workspace = true }
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = [
+  "packages/core/src",
+  "packages/core/tests",
+  "packages/repoloop/src",
+  "packages/repoloop/tests",
+  "packages/shellslim/src",
+  "packages/shellslim/tests",
+  "packages/docindex/src",
+  "packages/docindex/tests",
+  "packages/repomem/src",
+  "packages/repomem/tests",
+  "packages/sessionattach/src",
+  "packages/sessionattach/tests",
+  "packages/localcache/src",
+  "packages/localcache/tests",
+  "tests",
+  "eval",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["B008", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "repoloop",
+  "repoloop_core",
+  "shellslim",
+  "docindex",
+  "repomem",
+  "sessionattach",
+  "localcache",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+include = ["packages", "tests", "eval"]
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+extraPaths = [
+  "packages/core/src",
+  "packages/repoloop/src",
+  "packages/shellslim/src",
+  "packages/docindex/src",
+  "packages/repomem/src",
+  "packages/sessionattach/src",
+  "packages/localcache/src",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "integration: integration tests",
+  "benchmark: performance benchmarks",
+  "eval: real-repo coding-task evaluation",
+]

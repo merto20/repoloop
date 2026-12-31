@@ -1,0 +1,4 @@
+/tmp/shellslim-pyright-bad.py
+  /tmp/shellslim-pyright-bad.py:2:12 - error: Type "int" is not assignable to return type "str"
+    "int" is not assignable to "str" (reportReturnType)
+1 error, 0 warnings, 0 informations

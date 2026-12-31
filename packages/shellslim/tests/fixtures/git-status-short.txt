@@ -1,0 +1,5 @@
+## main...origin/main
+M  AGENTS.md
+A  packages/core/src/repoloop_core/suite.py
+ M README.md
+?? tests/test_suite_stack.py

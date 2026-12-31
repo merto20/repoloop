@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repoloop-shell"
+version = "0.1.0"
+description = "Token-saving command wrapper that compresses test, lint, git, and package-manager output"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = ["repoloop-core"]
+
+[project.urls]
+Homepage = "https://github.com/merto20/repoloop"
+Repository = "https://github.com/merto20/repoloop"
+Issues = "https://github.com/merto20/repoloop/issues"
+
+[project.scripts]
+shellslim = "shellslim.cli:main"
+
+[tool.uv.sources]
+repoloop-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shellslim"]

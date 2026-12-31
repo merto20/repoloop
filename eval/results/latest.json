@@ -1,0 +1,244 @@
+{
+  "summary": {
+    "tasks": 10,
+    "suite_hits": 10,
+    "baseline_hits": 9,
+    "suite_tokens": 16472,
+    "baseline_tokens": 288739,
+    "suite_elapsed_ms": 2396.2,
+    "baseline_elapsed_ms": 396.7,
+    "suite_grep_fallbacks": 0,
+    "stale_misses": 3,
+    "stale_recovered": 3,
+    "embedder": "fastembed"
+  },
+  "tasks": [
+    {
+      "task_id": "ms-find-escape",
+      "repo": "markupsafe",
+      "kind": "find_symbol",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1562,
+        "elapsed_ms": 236.13391700200737,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 4294,
+        "elapsed_ms": 30.577541998354718,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    },
+    {
+      "task_id": "ms-call-path",
+      "repo": "markupsafe",
+      "kind": "call_path",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1288,
+        "elapsed_ms": 174.30779201094992,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 8608,
+        "elapsed_ms": 24.56812499440275,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    },
+    {
+      "task_id": "ms-failing-test",
+      "repo": "markupsafe",
+      "kind": "failing_test",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 3592,
+        "elapsed_ms": 942.2265829925891,
+        "grep_fallback": false,
+        "correct_edit": true
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 10732,
+        "elapsed_ms": 173.59949997626245,
+        "grep_fallback": false,
+        "correct_edit": true
+      }
+    },
+    {
+      "task_id": "ms-change-callers",
+      "repo": "markupsafe",
+      "kind": "change_with_callers",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1829,
+        "elapsed_ms": 159.6610409906134,
+        "grep_fallback": false,
+        "correct_edit": true
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 6424,
+        "elapsed_ms": 23.856832995079458,
+        "grep_fallback": false,
+        "correct_edit": true
+      }
+    },
+    {
+      "task_id": "ms-api-lookup",
+      "repo": "markupsafe",
+      "kind": "api_lookup",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 592,
+        "elapsed_ms": 71.12741700257175,
+        "grep_fallback": false,
+        "correct_edit": true
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 89308,
+        "elapsed_ms": 28.126042016083375,
+        "grep_fallback": false,
+        "correct_edit": true
+      }
+    },
+    {
+      "task_id": "ufo-find-parseurl",
+      "repo": "ufo",
+      "kind": "find_symbol",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1413,
+        "elapsed_ms": 209.16629099519923,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 29491,
+        "elapsed_ms": 22.750292002456263,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    },
+    {
+      "task_id": "ufo-call-path",
+      "repo": "ufo",
+      "kind": "call_path",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1529,
+        "elapsed_ms": 128.83020800654776,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 29491,
+        "elapsed_ms": 25.424249994102865,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    },
+    {
+      "task_id": "ufo-change-callers",
+      "repo": "ufo",
+      "kind": "change_with_callers",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1587,
+        "elapsed_ms": 129.74662499618717,
+        "grep_fallback": false,
+        "correct_edit": true
+      },
+      "baseline": {
+        "found_file": false,
+        "found_symbol": false,
+        "tokens": 0,
+        "elapsed_ms": 18.35995801957324,
+        "grep_fallback": false,
+        "correct_edit": false
+      }
+    },
+    {
+      "task_id": "mux-find-router",
+      "repo": "mux",
+      "kind": "find_symbol",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1766,
+        "elapsed_ms": 219.81208299985155,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 48184,
+        "elapsed_ms": 21.326707996195182,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    },
+    {
+      "task_id": "mux-call-path",
+      "repo": "mux",
+      "kind": "call_path",
+      "suite": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 1314,
+        "elapsed_ms": 125.19554101163521,
+        "grep_fallback": false,
+        "correct_edit": null
+      },
+      "baseline": {
+        "found_file": true,
+        "found_symbol": true,
+        "tokens": 62207,
+        "elapsed_ms": 28.07041601045057,
+        "grep_fallback": false,
+        "correct_edit": null
+      }
+    }
+  ],
+  "stale": [
+    {
+      "repo": "markupsafe",
+      "missed_before_ensure": true,
+      "found_after_ensure": true
+    },
+    {
+      "repo": "ufo",
+      "missed_before_ensure": true,
+      "found_after_ensure": true
+    },
+    {
+      "repo": "mux",
+      "missed_before_ensure": true,
+      "found_after_ensure": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   .cursor/mcp.json
+	modified:   .github/workflows/ci.yml
+	modified:   .mcp.json
+	modified:   .vscode/mcp.json
+	modified:   AGENTS.md
+	modified:   README.md
+	modified:   docs/agent-integration.md
+	modified:   docs/contributing-and-languages.md
+	modified:   docs/enforcing-repoloop.md
+	modified:   packages/repoloop/src/repoloop/mcp_server/budget.py
+	modified:   packages/repoloop/tests/integration/test_sync_and_mcp.py
+	modified:   packages/repoloop/tests/unit/test_mcp_budget.py
+	modified:   packages/repoloop/tests/unit/test_snippet_overlap.py
+	modified:   pyproject.toml
+	modified:   uv.lock
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	packages/core/
+	packages/repoloop/README.md
+	packages/repoloop/pyproject.toml
+	tests/
+
+no changes added to commit (use "git add" and/or "git commit -a")

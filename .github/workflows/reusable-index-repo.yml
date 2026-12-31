@@ -1,0 +1,139 @@
+name: Reusable Index Repository
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "Storage mode: 'direct' (Mode A: live S3/R2/GCS) or 'snapshot' (Mode B: archive + latest.json)"
+        required: true
+        type: string
+      storage_uri:
+        description: "Remote URI (Mode A: s3://bucket/prefix/<repo>/db/, Mode B: s3://bucket/prefix or gh://owner/repo)"
+        required: true
+        type: string
+      repo_id:
+        description: "Optional canonical repo_id override"
+        required: false
+        type: string
+        default: ""
+      full_rebuild:
+        description: "Force a clean --full rebuild instead of incremental update"
+        required: false
+        type: boolean
+        default: false
+      cleanup_older_than:
+        description: "Version retention window for Mode A optimize() (e.g. '7d')"
+        required: false
+        type: string
+        default: "7d"
+      smoke_query:
+        description: "Verification query executed before finalizing snapshot"
+        required: false
+        type: string
+        default: "main"
+      repoloop_version:
+        description: "Package spec for repoloop installation"
+        required: false
+        type: string
+        default: "repoloop[all]"
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: false
+      AWS_SECRET_ACCESS_KEY:
+        required: false
+      AWS_ENDPOINT_URL:
+        required: false
+      AWS_REGION:
+        required: false
+      REPOLOOP_EMBEDDING_API_KEY:
+        required: false
+      REPOLOOP_AGE_RECIPIENTS:
+        required: false
+      REPOLOOP_AGE_IDENTITY_KEY:
+        required: false
+
+concurrency:
+  group: repoloop-${{ github.repository }}-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      REPOLOOP_MODE: ${{ inputs.mode }}
+      REPOLOOP_STORAGE_URI: ${{ inputs.storage_uri }}
+      REPOLOOP_REPO_ID: ${{ inputs.repo_id }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL: ${{ secrets.AWS_ENDPOINT_URL }}
+      AWS_REGION: ${{ secrets.AWS_REGION }}
+      REPOLOOP_EMBEDDING_API_KEY: ${{ secrets.REPOLOOP_EMBEDDING_API_KEY }}
+      REPOLOOP_AGE_RECIPIENTS: ${{ secrets.REPOLOOP_AGE_RECIPIENTS }}
+      REPOLOOP_AGE_IDENTITY_KEY: ${{ secrets.REPOLOOP_AGE_IDENTITY_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install repoloop CLI
+        run: uv tool install "${{ inputs.repoloop_version }}"
+
+      - name: Prepare optional age identity for Mode B incremental pull
+        if: inputs.mode == 'snapshot' && env.REPOLOOP_AGE_IDENTITY_KEY != ''
+        shell: bash
+        run: |
+          umask 077
+          printf '%s\n' "$REPOLOOP_AGE_IDENTITY_KEY" > "$RUNNER_TEMP/age.key"
+          echo "REPOLOOP_AGE_IDENTITY_FILE=$RUNNER_TEMP/age.key" >> "$GITHUB_ENV"
+
+      - name: Mode A — Direct build, optimize & verify
+        if: inputs.mode == 'direct'
+        run: |
+          FULL_FLAG=""
+          if [ "${{ inputs.full_rebuild }}" = "true" ]; then
+            FULL_FLAG="--full"
+          fi
+          repoloop build $FULL_FLAG --db-uri "${{ inputs.storage_uri }}"
+          repoloop optimize --cleanup-older-than "${{ inputs.cleanup_older_than }}" --db-uri "${{ inputs.storage_uri }}"
+          repoloop doctor --verify-tables --db-uri "${{ inputs.storage_uri }}"
+          repoloop query "${{ inputs.smoke_query }}" --limit 3 --db-uri "${{ inputs.storage_uri }}"
+
+      - name: Mode B — Pull base, build incrementally, verify & push snapshot
+        if: inputs.mode == 'snapshot'
+        run: |
+          LOCAL_DB="$RUNNER_TEMP/staging.lance"
+          if [ "${{ inputs.full_rebuild }}" != "true" ]; then
+            repoloop pull || true
+            CACHED=$(python3 -c "
+          from pathlib import Path
+          from repoloop.config import load_config
+          from repoloop.git_utils import get_repo_info
+          from repoloop.sync.cache import SnapshotCache
+          cfg = load_config(Path.cwd())
+          info = get_repo_info(Path.cwd(), repo_id_override=cfg.repo_id)
+          d = SnapshotCache(cfg.cache.dir).get_active_snapshot_dir(info.repo_id)
+          print(d if d else '')
+          " || true)
+            if [ -n "$CACHED" ] && [ -d "$CACHED" ]; then
+              cp -R "$CACHED" "$LOCAL_DB"
+            fi
+          fi
+
+          FULL_FLAG=""
+          if [ "${{ inputs.full_rebuild }}" = "true" ]; then
+            FULL_FLAG="--full"
+          fi
+          repoloop build $FULL_FLAG --no-optimize --db-uri "$LOCAL_DB"
+          repoloop optimize --cleanup-older-than 0d --delete-unverified --db-uri "$LOCAL_DB"
+          repoloop doctor --verify-tables --db-uri "$LOCAL_DB"
+          repoloop query "${{ inputs.smoke_query }}" --limit 3 --db-uri "$LOCAL_DB"
+          repoloop push --no-compact --db-path "$LOCAL_DB"

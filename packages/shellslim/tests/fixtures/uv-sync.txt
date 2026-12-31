@@ -1,0 +1,19 @@
+Resolved 92 packages in 3ms
+Installed 17 packages in 26ms
+ + charset-normalizer==3.5.3
+ + fastembed==0.10.0
+ + flatbuffers==26.12.11
+ + fsspec==2026.9.0
+ + hf-xet==1.8.2
+ + huggingface-hub==2.8.0
+ + loguru==0.8.0
+ + mmh3==5.3.2
+ + onnxruntime==1.32.0
+ + pillow==13.0.0
+ + protobuf==7.37.1
+ + py-rust-stemmers==0.1.8
+ + pyyaml==6.0.5
+ + regex==2026.12.31
+ + requests==2.34.2
+ + tiktoken==0.14.0
+ + tokenizers==0.23.3

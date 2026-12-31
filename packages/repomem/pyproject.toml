@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "repoloop-mem"
+version = "0.1.0"
+description = "Symbol-linked project memory and compact ticket/spec briefs for AI coding agents"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = ["repoloop-core", "mcp>=1.2.0", "pydantic>=2.9.0"]
+
+[project.urls]
+Homepage = "https://github.com/merto20/repoloop"
+Repository = "https://github.com/merto20/repoloop"
+Issues = "https://github.com/merto20/repoloop/issues"
+
+[project.scripts]
+repomem = "repomem.cli:main"
+
+[tool.uv.sources]
+repoloop-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/repomem"]

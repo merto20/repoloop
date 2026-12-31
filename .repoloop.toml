@@ -1,0 +1,20 @@
+repo_id = "merto20-repoloop"
+mode = "snapshot"
+log_level = "INFO"
+memory_file = ".repomem/events.jsonl"
+
+[embeddings]
+provider = "fastembed"
+model = "BAAI/bge-small-en-v1.5"
+dims = 384
+
+[discovery]
+extra_excludes = [".cursor/**", ".vscode/**"]
+
+[mcp]
+default_max_tokens = 500
+hard_max_tokens = 2000
+default_detail = "minimal"
+tokenizer = "auto"
+telemetry = true
+session_ttl_secs = 3600
