@@ -18,18 +18,41 @@ On the pinned three-repo coding-task eval, the suite hit 10/10 gold files versus
 
 ### 1. Install
 
-Requires Python 3.12+. The first FastEmbed run downloads `BAAI/bge-small-en-v1.5`.
+Requires Python 3.12+ and `uv`. The first FastEmbed run downloads `BAAI/bge-small-en-v1.5`.
+
+Install the CLIs as user tools from this checkout. `repoloop init` writes MCP configs that launch `repoloop`, `docindex`, and `repomem` by command name, so those commands must be on PATH for your shell **and** your editor.
 
 ```bash
-uv tool install "repoloop[all]"
-uv tool install repoloop-docs
-uv tool install repoloop-mem
-uv tool install repoloop-shell
-# Or from source inside this monorepo:
-uv sync --all-packages --all-extras
+git clone <repo-url>
+cd repoloop
+uv tool install --editable "./packages/repoloop[all]"
+uv tool install --editable ./packages/docindex
+uv tool install --editable ./packages/repomem
+uv tool install --editable ./packages/shellslim
+uv tool update-shell
 ```
 
-PyPI install names are `repoloop`, `repoloop-docs`, `repoloop-mem`, and `repoloop-shell`. The companion commands stay `docindex`, `repomem`, and `shellslim`.
+Open a new terminal, then confirm the editor can see the same commands:
+
+```bash
+command -v repoloop
+command -v docindex
+command -v repomem
+command -v shellslim
+```
+
+Each command should print a path under `~/.local/bin`. Restart the editor after `uv tool update-shell` so MCP can spawn those binaries.
+
+Package install names are `repoloop`, `repoloop-docs`, `repoloop-mem`, and `repoloop-shell`. The companion commands stay `docindex`, `repomem`, and `shellslim`.
+
+Install the optional MCP servers before passing their `init` flags:
+
+```bash
+uv tool install --editable ./packages/sessionattach
+uv tool install --editable ./packages/localcache
+```
+
+To develop this workspace, also run `uv sync --all-packages --all-extras`. That creates `.venv` for tests and `uv run`. Activating `.venv` makes `repoloop` work in that terminal only. Other repositories and the editor still need the `uv tool install` commands above.
 
 ### 2. Initialize the repository
 
@@ -54,6 +77,8 @@ repoloop init --sessionattach --localcache
 
 Reload the editor so it starts the MCP servers written by `init`. Then ask the agent a question such as: “Where is authentication token verification implemented, and what would a change there affect?”
 
+If a server fails with `Command "repoloop" not found`, the editor cannot see `~/.local/bin`. Run `uv tool update-shell`, restart the editor, and confirm `command -v repoloop`. If spawn still fails, set each MCP `"command"` to the full path printed by `command -v`.
+
 Useful CLI follow-ups:
 
 ```bash
@@ -62,7 +87,7 @@ repoloop ensure
 repoloop mcp --repo .
 ```
 
-This repository is a `uv` workspace and dogfoods the suite. After `uv sync --all-packages --all-extras`, run `uv run --package repoloop --extra fastembed repoloop init` if the local index is missing. See [docs/agent-integration.md](./docs/agent-integration.md) for copy-paste MCP configs, and [runbooks/01-onboarding-new-repo.md](./runbooks/01-onboarding-new-repo.md) for the full onboarding path.
+This repository is a `uv` workspace and dogfoods the suite. After `uv sync --all-packages --all-extras`, run `uv run --package repoloop --extra fastembed repoloop init` if the local index is missing. The MCP files in this checkout launch the suite with `uv run --package`. See [docs/agent-integration.md](./docs/agent-integration.md) for copy-paste MCP configs, and [runbooks/01-onboarding-new-repo.md](./runbooks/01-onboarding-new-repo.md) for the full onboarding path.
 
 ---
 
