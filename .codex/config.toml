@@ -17,7 +17,7 @@ args = [
 
 [mcp_servers.docindex]
 command = "uv"
-args = ["run", "--directory", ".", "--package", "docindex", "docindex", "mcp"]
+args = ["run", "--directory", ".", "--package", "repoloop-docs", "docindex", "mcp"]
 
 [mcp_servers.repomem]
 command = "uv"
@@ -26,7 +26,7 @@ args = [
   "--directory",
   ".",
   "--package",
-  "repomem",
+  "repoloop-mem",
   "repomem",
   "mcp",
   "--repo",
@@ -40,7 +40,7 @@ args = [
   "--directory",
   ".",
   "--package",
-  "sessionattach",
+  "repoloop-attach",
   "sessionattach",
   "mcp",
 ]
@@ -52,7 +52,7 @@ args = [
   "--directory",
   ".",
   "--package",
-  "localcache",
+  "repoloop-cache",
   "localcache",
   "mcp",
 ]

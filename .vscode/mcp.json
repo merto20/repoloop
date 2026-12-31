@@ -26,7 +26,7 @@
         "--directory",
         "${workspaceFolder}",
         "--package",
-        "docindex",
+        "repoloop-docs",
         "docindex",
         "mcp"
       ]
@@ -39,7 +39,7 @@
         "--directory",
         "${workspaceFolder}",
         "--package",
-        "repomem",
+        "repoloop-mem",
         "repomem",
         "mcp",
         "--repo",
@@ -54,7 +54,7 @@
         "--directory",
         "${workspaceFolder}",
         "--package",
-        "sessionattach",
+        "repoloop-attach",
         "sessionattach",
         "mcp"
       ]
@@ -67,7 +67,7 @@
         "--directory",
         "${workspaceFolder}",
         "--package",
-        "localcache",
+        "repoloop-cache",
         "localcache",
         "mcp"
       ]

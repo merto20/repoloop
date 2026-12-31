@@ -24,7 +24,7 @@
         "--directory",
         ".",
         "--package",
-        "docindex",
+        "repoloop-docs",
         "docindex",
         "mcp"
       ]
@@ -36,7 +36,7 @@
         "--directory",
         ".",
         "--package",
-        "repomem",
+        "repoloop-mem",
         "repomem",
         "mcp",
         "--repo",
@@ -50,7 +50,7 @@
         "--directory",
         ".",
         "--package",
-        "sessionattach",
+        "repoloop-attach",
         "sessionattach",
         "mcp"
       ]
@@ -62,7 +62,7 @@
         "--directory",
         ".",
         "--package",
-        "localcache",
+        "repoloop-cache",
         "localcache",
         "mcp"
       ]
