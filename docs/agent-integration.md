@@ -62,7 +62,7 @@ If installed via `uv` inside a local checkout rather than `uv tool install`:
         "--directory",
         ".",
         "--package",
-        "docindex",
+        "repoloop-docs",
         "docindex",
         "mcp"
       ]
@@ -75,7 +75,7 @@ If installed via `uv` inside a local checkout rather than `uv tool install`:
         "--directory",
         ".",
         "--package",
-        "repomem",
+        "repoloop-mem",
         "repomem",
         "mcp",
         "--repo",

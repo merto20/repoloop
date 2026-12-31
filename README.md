@@ -35,6 +35,7 @@ PyPI install names are `repoloop`, `repoloop-docs`, `repoloop-mem`, and `repoloo
 
 ```bash
 cd /path/to/your/repo
+source .venv/bin/activate
 repoloop init
 ```
 
@@ -105,15 +106,15 @@ Use `docindex` for third-party APIs and `repomem.precheck` before editing risky 
 
 This GitHub repository is a `uv` workspace. Shared agent instructions in `AGENTS.md` apply to every package.
 
-| Package          | Path                     | Role                                                                |
-| :--------------- | :----------------------- | :------------------------------------------------------------------ |
-| `repoloop-core` | `packages/core`          | Shared token-budget and session-telemetry helpers                   |
-| `repoloop`      | `packages/repoloop`     | Repository indexer, sync, and read-only MCP server                  |
-| `repoloop-shell` | `packages/shellslim`     | Compress test, lint, git, and package-manager output (`shellslim`) |
-| `repoloop-docs`  | `packages/docindex`      | Lockfile-pinned dependency docs and API signatures (`docindex`)    |
-| `repoloop-mem`   | `packages/repomem`       | Symbol-linked project memory and ticket/spec briefs (`repomem`)    |
+| Package           | Path                     | Role                                                                |
+| :---------------- | :----------------------- | :------------------------------------------------------------------ |
+| `repoloop-core`   | `packages/core`          | Shared token-budget and session-telemetry helpers                   |
+| `repoloop`        | `packages/repoloop`      | Repository indexer, sync, and read-only MCP server                  |
+| `repoloop-shell`  | `packages/shellslim`     | Compress test, lint, git, and package-manager output (`shellslim`)  |
+| `repoloop-docs`   | `packages/docindex`      | Lockfile-pinned dependency docs and API signatures (`docindex`)     |
+| `repoloop-mem`    | `packages/repomem`       | Symbol-linked project memory and ticket/spec briefs (`repomem`)     |
 | `repoloop-attach` | `packages/sessionattach` | Attach agents to live Chrome, tmux, database, and debugger sessions |
-| `repoloop-cache` | `packages/localcache`    | Disk cache for large tool outputs and short prompt handles          |
+| `repoloop-cache`  | `packages/localcache`    | Disk cache for large tool outputs and short prompt handles          |
 
 ---
 
